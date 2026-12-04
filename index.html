@@ -13,16 +13,26 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script>
+// 讀者的試算結果會用網址 ?plan=… 帶過來：先收好，再從網址列拿掉，之後任何統計或下一頁都看不到。
+(() => {
+  const u = new URL(location.href);
+  if (!u.searchParams.has("plan")) return;
+  window.EB_PLAN = u.searchParams.get("plan");
+  try { sessionStorage.setItem("eb-plan", window.EB_PLAN); } catch (e) {}
+  u.searchParams.delete("plan");
+  history.replaceState(history.state, "", u);
+})();
+</script>
+<script>
 // 流量統計（GA4，跟 Blog 同一組）。只在正式網址啟用；不傳填寫內容。
-// 網址裡的 ?plan= 是讀者的試算結果，送給 Google 前一律拿掉（只留 utm_ 來源標記）。
+// 上面那段已經把 ?plan= 從網址拿掉。
 (() => {
   if (location.hostname !== "jonesgoober8433-lab.github.io") return;
   const id = "G-JKVLCH8CC8";
-  const keep = new URLSearchParams([...new URLSearchParams(location.search)].filter(([k]) => k.startsWith("utm_"))).toString();
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };
   gtag("js", new Date());
-  gtag("config", id, { page_location: location.origin + location.pathname + (keep ? "?" + keep : "") });
+  gtag("config", id);
   const s = document.createElement("script");
   s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
   document.head.append(s);
