@@ -472,7 +472,7 @@ h1,h2,h3{font-family:var(--serif);letter-spacing:.04em;text-wrap:balance;margin:
       $("#echo").innerHTML = t ? `<b>Edward 小提醒：</b>${t}` : ""; $("#echo").hidden = !t;
     }
     if (key === "review") drawSummary();
-    save();
+    if (key !== "done") save(); // 送出後不再把答案存回瀏覽器
   }
 
   function drawSummary() {
